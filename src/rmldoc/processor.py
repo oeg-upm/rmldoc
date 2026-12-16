@@ -399,14 +399,14 @@ class RMLDocProcessor:
             # --- Object display form and link resolution ---
             o_data = {"value": "", "raw_value": "", "href": None, "linkable": False}
 
-            raw_obj          = row.constant or row.template or row.reference or ""
+            raw_obj          = row.constant or row.template or row.reference or row.column or ""
             o_data["raw_value"] = str(raw_obj)
 
             if row.constant:
                 # Constants are compressed to their CURIE form.
                 o_data["value"] = self.get_qname(row.constant)
-            elif row.reference:
-                # References are wrapped in curly braces to signal a field reference.
+            elif row.reference or row.column:
+                # References and columns are wrapped in curly braces to signal a field reference.
                 o_data["value"] = "{" + str(raw_obj) + "}"
             else:
                 o_data["value"] = str(raw_obj)

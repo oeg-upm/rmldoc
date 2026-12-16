@@ -317,7 +317,7 @@ def join_condition(triples_map):
     PREFIX  ns0: <http://semweb.mmlab.be/ns/rml#>
     SELECT distinct *
     WHERE {{
-        <{triples_map}> rr:predicateObjectMap/rr:objectMap/rr:joinCondition[rr:child ?child; rr:parent ?parent; ^rr:joinCondition/rr:parentTriplesMap ?parentTriplesMap; ^rr:joinCondition/^rr:objectMap/rr:predicateMap/rr:constant ?predicate; ^rr:joinCondition/^rr:objectMap/^rr:predicateObjectMap/rr:subjectMap/rr:template   ?s_template ].
+        <{triples_map}> rr:predicateObjectMap/rr:objectMap/rr:joinCondition[rr:child ?child; rr:parent ?parent; ^rr:joinCondition/rr:parentTriplesMap ?parentTriplesMap; ^rr:joinCondition/^rr:objectMap/((rr:predicateMap/rr:constant)|rr:predicate) ?predicate; ^rr:joinCondition/^rr:objectMap/^rr:predicateObjectMap/rr:subjectMap/rr:template   ?s_template ].
         ?parentTriplesMap rr:subjectMap/(rr:template|ns0:reference) ?o_template.
     }}
     """
@@ -473,7 +473,7 @@ def pom_info_query(triples_map):
     SELECT DISTINCT ?p ?constant ?template ?reference ?column ?termType
     WHERE {{
         <{triples_map}> rr:predicateObjectMap ?pom .
-        ?pom rr:predicateMap/rr:constant ?p .
+        ?pom (rr:predicateMap/rr:constant|rr:predicate) ?p .
 
         {{
             ?pom rr:objectMap ?om .
@@ -482,6 +482,11 @@ def pom_info_query(triples_map):
             OPTIONAL {{ ?om rml:reference ?reference . }}
             OPTIONAL {{ ?om rr:column ?column . }}
             OPTIONAL {{ ?om rr:termType ?termType . }}
+        }}
+        UNION
+        {{
+            # rr:object is the R2RML shortcut for rr:objectMap [ rr:constant ... ].
+            ?pom rr:object ?constant .
         }}
         # Exclude rows where none of the object value types are bound,
         # which would correspond to RefObjectMap (join) entries.

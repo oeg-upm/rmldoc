@@ -1,0 +1,27 @@
+@prefix rr: <http://www.w3.org/ns/r2rml#> .
+@prefix ex: <https://example.org/> .
+
+# rr:column objects and the rr:predicate / rr:object shortcuts (R2RML §6.2).
+ex:OrderMap a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "AUFK" ] ;
+    rr:subjectMap [ rr:template "https://data.example.org/order/{AUFNR}" ; rr:class ex:Order ] ;
+    rr:predicateObjectMap [
+        rr:predicate ex:orderNumber ;
+        rr:objectMap [ rr:column "AUFNR" ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicateMap [ rr:constant ex:orderType ] ;
+        rr:objectMap [ rr:column "AUART" ]
+    ] ;
+    rr:predicateObjectMap [ rr:predicate ex:status ; rr:object ex:Open ] ;
+    rr:predicateObjectMap [
+        rr:predicate ex:orderedFor ;
+        rr:objectMap [
+            rr:parentTriplesMap ex:EquipmentMap ;
+            rr:joinCondition [ rr:child "EQUNR" ; rr:parent "EQUNR" ]
+        ]
+    ] .
+
+ex:EquipmentMap a rr:TriplesMap ;
+    rr:logicalTable [ rr:tableName "EQUI" ] ;
+    rr:subjectMap [ rr:template "https://data.example.org/equipment/{EQUNR}" ] .
